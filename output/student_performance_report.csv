@@ -1,0 +1,21 @@
+Student_ID,Name,Math,Science,English,History,Computer_Science,Total,Average,Grade
+S101,Alice Johnson,95,92,88,85,98,458,91.6,A+
+S102,Bob Smith,68,72,65,48,70,323,64.6,B
+S103,Charlie Brown,42,38,45,40,35,200,40.0,D
+S104,Diana Prince,90,94,91,89,93,457,91.4,A+
+S105,Ethan Hunt,78,82,75,58,85,378,75.6,B+
+S106,Fiona Gallagher,35,48,52,38,44,217,43.4,D
+S107,George Clark,64,66,62,49,68,309,61.8,B
+S108,Hannah Abbott,88,86,92,90,89,445,89.0,A
+S109,Ian Malcolm,72,95,60,45,96,368,73.6,B+
+S110,Julia Roberts,75,78,80,62,77,372,74.4,B+
+S111,Kevin Bacon,50,52,58,40,55,255,51.0,C
+S112,Laura Croft,98,97,94,92,99,480,96.0,A+
+S113,Michael Scott,32,35,42,30,38,177,35.4,F
+S114,Nina Patel,85,88,84,72,90,419,83.8,A
+S115,Oscar Martinez,80,74,78,72,81,385,77.0,B+
+S116,Peter Parker,96,98,76,52,95,417,83.4,A
+S117,Quinn Fabray,62,58,70,52,60,302,60.4,B
+S118,Ronald Weasley,45,42,55,48,50,240,48.0,D
+S119,Sophia Loren,86,84,89,88,87,434,86.8,A
+S120,Tom Hardy,58,60,64,46,62,290,58.0,C

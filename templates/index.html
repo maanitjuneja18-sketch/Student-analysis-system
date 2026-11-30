@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Performance Analysis System</title>
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --primary-dark: #17255e;
+    --primary-light: #3b82f6;
+    --accent: #06b6d4;
+    --success: #15803d;
+    --warning: #ca8a04;
+    --danger: #dc2626;
+    --bg-gradient: linear-gradient(135deg, #f0f4ff 0%, #e0e7ff 50%, #f8fafc 100%);
+    --card: #ffffff;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.03);
+    --radius: 12px;
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
+  body {
+    font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: var(--bg-gradient);
+    background-attachment: fixed;
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+    overflow-x: hidden;
+    padding: 20px;
+  }
+
+  /* Decorative background shapes */
+  .bg-shape {
+    position: fixed;
+    border-radius: 50%;
+    z-index: -1;
+    opacity: 0.3;
+    filter: blur(40px);
+  }
+  .shape-1 {
+    top: -10%;
+    left: -10%;
+    width: 400px;
+    height: 400px;
+    background: #3b82f6;
+    animation: float 12s ease-in-out infinite;
+  }
+  .shape-2 {
+    bottom: -10%;
+    right: -10%;
+    width: 500px;
+    height: 500px;
+    background: #06b6d4;
+    animation: float 14s ease-in-out infinite;
+  }
+  .shape-3 {
+    top: 40%;
+    left: 20%;
+    width: 300px;
+    height: 300px;
+    background: #15803d;
+    animation: float 10s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(20px, -30px); }
+  }
+
+  /* Header */
+  header {
+    background: rgba(255, 255, 255, 0.9);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: var(--shadow);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .header-inner {
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .brand-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 22px;
+    box-shadow: var(--shadow);
+  }
+  .brand h1 {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0;
+  }
+  .brand p {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: none;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    text-decoration: none;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: var(--shadow-lg); }
+  .btn-secondary { background: #f1f5f9; color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { background: #e2e8f0; }
+  .btn-danger { background: #dc2626; color: #fff; }
+  .btn-danger:hover { background: #b91c1c; }
+
+  /* Main layout */
+  main {
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 32px 24px 60px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  @media (min-width: 900px) {
+    main { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (min-width: 1200px) {
+    main { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+    transition: var(--transition);
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .card-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+  }
+  .card-icon-blue { background: #dbeafe; color: var(--primary); }
+  .card-icon-emerald { background: #d1fae5; color: var(--success); }
+  .card-icon-indigo { background: #e0e7ff; color: #6366f1; }
+  .card-icon-amber { background: #fef3c7; color: var(--warning); }
+
+  .card h2 {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+  .card-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* KPI cards */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    text-align: center;
+  }
+  .kpi-value {
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--primary);
+    margin: 8px 0;
+  }
+  .kpi-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  /* Alert */
+  .alert {
+    padding: 16px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    border-left: 4px solid;
+  }
+  .alert-warning {
+    background: #fef3c7;
+    color: #92400e;
+    border-color: var(--warning);
+  }
+  .alert-hidden { display: none !important; }
+
+  /* Table */
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th {
+    background: #f8fafc;
+    padding: 14px 16px;
+    text-align: left;
+    font-weight: 700;
+    color: var(--text-muted);
+    border-bottom: 2px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+  th:hover { background: #f1f5f9; }
+  td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: middle;
+  }
+  tr:hover { background: #f8fafc; }
+  .mark-pass { color: var(--success); }
+  .mark-fail { color: var(--danger); }
+  .actions-cell { text-align: center; white-space: nowrap; }
+
+  /* Badges */
+  .badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .badge-A-plus, .badge-A { background: #10b981; }
+  .badge-B-plus, .badge-B { background: #3b82f6; }
+  .badge-C { background: #f59e0b; }
+  .badge-D { background: #f97316; }
+  .badge-F { background: #dc2626; }
+
+  .icon-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    transition: var(--transition);
+    margin: 0 2px;
+  }
+  .icon-btn-view { background: #dbeafe; color: var(--primary); }
+  .icon-btn-view:hover { background: #3b82f6; color: #fff; }
+  .icon-btn-delete { background: #fecaca; color: var(--danger); }
+  .icon-btn-delete:hover { background: #dc2626; color: #fff; }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .modal {
+    background: var(--card);
+    border-radius: 16px;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+  }
+  .modal-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-close {
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text-muted);
+    line-height: 1;
+  }
+  .modal-body { padding: 24px; }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 32px 24px;
+    color: var(--text-muted);
+    font-size: 12px;
+    border-top: 1px solid var(--border);
+    margin-top: 40px;
+  }
+
+  /* Loader - hidden by default */
+  #loader {
+    position: fixed;
+    inset: 0;
+    background: var(--bg-gradient);
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .loader-spinner {
+    width: 50px;
+    height: 50px;
+    border: 4px solid var(--border);
+    border-top: 4px solid var(--primary);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- Background shapes -->
+<div class="bg-shape shape-1"></div>
+<div class="bg-shape shape-2"></div>
+<div class="bg-shape shape-3"></div>
+
+<!-- Loader -->
+<div id="loader">
+  <div class="loader-spinner"></div>
+</div>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon">🎓</div>
+      <div>
+        <h1>Student Analysis System</h1>
+        <p>Interactive Performance Dashboard · Standard Library Only</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary" onclick="loadData()">Refresh</button>
+      <button class="btn btn-add" onclick="openAddModal()">+ Add Student</button>
+      <a href="/api/export" class="btn btn-danger">Export CSV</a>
+    </div>
+  </div>
+</header>
+
+<!-- Weak subjects alert -->
+<div id="weakAlert" class="alert alert-warning alert-hidden">
+  <strong>⚠ Academic Attention Required:</strong> Weak subjects identified below 60% benchmark — <span id="weakSubjectsText">History (59.8%)</span>
+</div>
+
+<main>
+
+  <!-- KPI Cards -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon card-icon-blue">📊</div>
+      <div>
+        <h2>Key Performance Metrics</h2>
+        <div class="card-sub">Class performance metrics and statistics</div>
+      </div>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-value" id="kpi-total">--</div>
+        <div class="kpi-label">Students</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value" id="kpi-mean">--%</div>
+        <div class="kpi-label">Class Mean</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value" id="kpi-median">--%</div>
+        <div class="kpi-label">Class Median</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value" id="kpi-max">--%</div>
+        <div class="kpi-label">Highest Average</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value" id="kpi-std">--</div>
+        <div class="kpi-label">Standard Deviation</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Weak Subjects Warning -->
+  <div class="card alert-hidden" id="weakCard">
+    <div class="card-header">
+      <div class="card-icon card-icon-amber">⚠</div>
+      <div>
+        <h2>Academic Attention Required</h2>
+        <div class="card-sub">Identified weak subjects below 60% benchmark</div>
+      </div>
+    </div>
+    <div id="weakList" class="card-sub" style="font-size: 14px; margin-top: 16px;"></div>
+  </div>
+
+  <!-- Student Records Table -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon card-icon-indigo">📊</div>
+      <div>
+        <h2>Student Records</h2>
+        <div class="card-sub" id="tableInfo">Loading data...</div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="sortable" onclick="sortBy('Student_ID')">ID</th>
+            <th class="sortable" onclick="sortBy('Name')">Student Name</th>
+            <th class="sortable mark-cell" onclick="sortBy('Math')">Math</th>
+            <th class="sortable mark-cell" onclick="sortBy('Science')">Science</th>
+            <th class="sortable mark-cell" onclick="sortBy('English')">English</th>
+            <th class="sortable mark-cell" onclick="sortBy('History')">History</th>
+            <th class="sortable mark-cell" onclick="sortBy('Computer_Science')">Comp Sci</th>
+            <th class="sortable mark-cell" onclick="sortBy('Total')" style="text-align:right">Total</th>
+            <th class="sortable mark-cell" onclick="sortBy('Average')" style="text-align:right">Avg</th>
+            <th class="sortable mark-cell" onclick="sortBy('Grade')">Grade</th>
+            <th class="sortable" style="text-align:center">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <p>Student Performance Analysis System · Standard Library Only</p>
+</footer>
+
+<!-- Add Student Modal -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add New Student</div>
+      <button class="modal-close" onclick="closeAddModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <form id="addForm" onsubmit="submitAddStudent(event)">
+        <div style="margin-bottom: 18px;">
+          <label style="display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px;">Student ID</label>
+          <input type="text" id="n_id" placeholder="e.g. S121" style="width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px;" required>
+        </div>
+        <div style="margin-bottom: 18px;">
+          <label style="display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px;">Full Name</label>
+          <input type="text" id="n_name" placeholder="e.g. John Doe" style="width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px;" required>
+        </div>
+        <div style="margin-bottom: 18px;">
+          <label style="display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px;">Mathematics</label>
+          <input type="number" id="n_math" min="0" max="100" step="0.1" style="width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px;" required>
+        </div>
+        <div style="margin-bottom: 18px;">
+          <label style="display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px;">Science</label>
+          <input type="number" id="n_science" min="0" max="100" step="0.1" style="width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px;" required>
+        </div>
+        <div style="margin-bottom: 18px;">
+          <label style="display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px;">English</label>
+          <input type="number" id="n_english" min="0" max="100" step="0.1" style="width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px;" required>
+        </div>
+        <div style="margin-bottom: 18px;">
+          <label style="display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px;">History</label>
+          <input type="number" id="n_history" min="0" max="100" step="0.1" style="width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px;" required>
+        </div>
+        <div style="margin-bottom: 18px;">
+          <label style="display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px;">Computer Science</label>
+          <input type="number" id="n_cs" min="0" max="100" step="0.1" style="width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px;" required>
+        </div>
+        <div id="addError" style="color: var(--danger); font-size: 12px; margin-bottom: 8px; display: none;"></div>
+        <div style="display: flex; gap: 10px; justify-content: flex-end;">
+          <button type="button" class="btn btn-secondary" onclick="closeAddModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Student</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Report Card Modal -->
+<div class="modal-overlay" id="reportModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Student Report Card</div>
+      <button class="modal-close" onclick="closeReportModal()">&times;</button>
+    </div>
+    <div class="modal-body" id="reportContent"></div>
+  </div>
+</div>
+
+<script>
+var data = null;
+var sortCol = 'Average';
+var sortDir = 'desc';
+
+function esc(s) {
+  return String(s).replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"');
+}
+
+function hideLoader() {
+  var el = document.getElementById('loader');
+  if (el) el.style.display = 'none';
+}
+
+function showLoader() {
+  var el = document.getElementById('loader');
+  if (el) el.style.display = 'flex';
+}
+
+function loadData() {
+  showLoader();
+  fetch('/api/overview')
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      hideLoader();
+      if (!d.success) throw new Error(d.error);
+      data = d;
+      renderAll();
+    })
+    .catch(function (e) {
+      hideLoader();
+      alert('Failed to load data: ' + e.message);
+    });
+}
+
+function gradeBadge(grade) {
+  return '<span class="badge badge-' + esc(grade.replace('+', '-plus')) + '">' + esc(grade) + '</span>';
+}
+
+function renderAll() {
+  if (!data) return;
+  var s = data.statistics;
+
+  // KPI cards
+  document.getElementById('kpi-total').textContent = s.total_students || 0;
+  document.getElementById('kpi-mean').textContent = (s.mean || 0).toFixed(1) + '%';
+  document.getElementById('kpi-median').textContent = (s.median || 0).toFixed(1) + '%';
+  document.getElementById('kpi-max').textContent = (s.max || 0).toFixed(1) + '%';
+  document.getElementById('kpi-std').textContent = (s.std_dev || 0).toFixed(1);
+
+  // Weak subjects
+  var weak = data.weak_subjects || [];
+  var alertEl = document.getElementById('weakAlert');
+  var weakCard = document.getElementById('weakCard');
+  var weakList = document.getElementById('weakList');
+  if (weak.length > 0) {
+    alertEl.classList.remove('alert-hidden');
+    weakCard.classList.remove('alert-hidden');
+    document.getElementById('weakSubjectsText').textContent =
+      weak.map(function (w) { return w.subject + ' (' + w.average + '%)'; }).join(', ');
+    weakList.innerHTML = weak.map(function (w) {
+      return '<div style="margin: 8px 0; display: flex; gap: 8px;">' +
+        '<strong>' + esc(w.subject) + '</strong>' +
+        '<span style="color:var(--danger); font-weight:700;">' + w.average + '% (Deficit: -' + (60 - w.average).toFixed(1) + '%)</span>' +
+        '</div>';
+    }).join('');
+  } else {
+    alertEl.classList.add('alert-hidden');
+    weakCard.classList.add('alert-hidden');
+  }
+
+  // Table filtering & sorting
+  var q = document.getElementById('searchInput').value.toLowerCase().trim();
+  var g = document.getElementById('gradeFilter').value;
+
+  var rows = (data.students || []).filter(function (r) {
+    var mq = r.Name.toLowerCase().indexOf(q) !== -1 ||
+             r.Student_ID.toLowerCase().indexOf(q) !== -1;
+    var mg = (g === 'ALL') || (r.Grade === g);
+    return mq && mg;
+  });
+
+  rows.sort(function (a, b) {
+    var va = a[sortCol], vb = b[sortCol];
+    if (typeof va === 'string') {
+      return sortDir === 'asc' ? va.localeCompare(vb) : vb.localeCompare(va);
+    }
+    return sortDir === 'asc' ? va - vb : vb - va;
+  });
+
+  document.getElementById('tableInfo').textContent = rows.length + ' student' + (rows.length !== 1 ? 's' : '') + ' found';
+  document.getElementById('tableStats').textContent =
+    'Class Mean: ' + (s.mean || 0).toFixed(1) + '%  ·  Median: ' + (s.median || 0).toFixed(1) + '%  ·  Std Dev: ' + (s.std_dev || 0).toFixed(1);
+
+  if (rows.length === 0) {
+    document.getElementById('tableBody').innerHTML =
+      '<tr><td colspan="11" style="text-align:center;color:#94a3b8;padding:24px;">No students match your search.</td></tr>';
+    return;
+  }
+
+  document.getElementById('tableBody').innerHTML = rows.map(function (r) {
+    return '<tr style="cursor:pointer;" onclick="viewStudent(\'' + esc(r.Student_ID) + '\')">' +
+      '<td class="id-cell" style="font-weight:700">' + esc(r.Student_ID) + '</td>' +
+      '<td style="font-weight:600">' + esc(r.Name) + '</td>' +
+      '<td style="text-align:right">' + r.Math + '</td>' +
+      '<td style="text-align:right">' + r.Science + '</td>' +
+      '<td style="text-align:right">' + r.English + '</td>' +
+      '<td style="text-align:right">' + r.History + '</td>' +
+      '<td style="text-align:right">' + r.Computer_Science + '</td>' +
+      '<td style="text-align:right;font-weight:700">' + r.Total + '</td>' +
+      '<td style="text-align:right">' + Number(r.Average).toFixed(2) + '%</td>' +
+      '<td style="text-align:center">' + gradeBadge(r.Grade) + '</td>' +
+      '<td class="actions-cell" style="white-space:nowrap">' +
+        '<button class="icon-btn icon-btn-view" onclick="event.stopPropagation(); viewStudent(\'' + esc(r.Student_ID) + '\')" title="View Report">📄</button>' +
+        '<button class="icon-btn icon-btn-delete" onclick="event.stopPropagation(); deleteStudent(\'' + esc(r.Student_ID) + '\')" title="Delete Student">🗑</button>' +
+      '</td>' +
+    '</tr>';
+  }).join('');
+}
+
+function sortBy(col) {
+  if (sortCol === col) sortDir = (sortDir === 'asc') ? 'desc' : 'asc';
+  else { sortCol = col; sortDir = 'desc'; }
+  renderAll();
+}
+
+function viewStudent(sid) {
+  fetch('/api/student/' + encodeURIComponent(sid))
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (!d.success) { alert(d.error); return; }
+      var s = d.student;
+      var rows = d.breakdown.map(function (b) {
+        var color = b.marks >= 60 ? '#15803d' : (b.marks >= 40 ? '#ca8a04' : '#dc2626');
+        return '<tr>' +
+          '<td>' + esc(b.subject) + '</td>' +
+          '<td style="text-align:right;font-weight:700">' + b.marks + ' / 100</td>' +
+          '<td style="text-align:center;color:' + color + ';font-weight:700">' + esc(b.status) + '</td>' +
+        '</tr>';
+      }).join('');
+
+      document.getElementById('reportContent').innerHTML =
+        '<div style="margin-bottom: 16px;">' +
+          '<h3 style="margin-bottom: 8px;">' + esc(s.Name) + '</h3>' +
+          '<p style="font-size: 12px; color: var(--text-muted);">ID: ' + esc(s.Student_ID) +
+          ' · Total: ' + s.Total + '/500 · Average: ' + Number(s.Average).toFixed(2) +
+          '% · Grade: ' + esc(s.Grade) + '</p>' +
+        '</div>' +
+        '<table style="width: 100%; border-collapse: collapse; margin-top: 12px;">' +
+          '<thead><tr><th style="text-align:left">Subject</th><th style="text-align:right">Marks</th><th style="text-align:center">Status</th></tr></thead>' +
+          '<tbody>' + rows + '</tbody>' +
+        '</table>' +
+        '<p style="margin-top: 16px; font-weight: 700; color: ' +
+          (d.academic_status === 'PASSED' ? '#15803d' : '#dc2626') + ';">' + esc(d.academic_status) + '</p>' +
+        '<button class="btn btn-secondary" style="width: 100%; margin-top: 16px;" onclick="closeReportModal()">Close Report</button>';
+
+      document.getElementById('reportModal').style.display = 'flex';
+    });
+}
+
+function deleteStudent(sid) {
+  if (!confirm('Delete student ' + sid + '? This will recalculate class statistics.')) return;
+  fetch('/api/student/' + encodeURIComponent(sid), { method: 'DELETE' })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (!d.success) { alert(d.error); return; }
+      loadData();
+    });
+}
+
+function openAddModal() {
+  document.getElementById('addForm').reset();
+  document.getElementById('addError').style.display = 'none';
+  document.getElementById('addModal').style.display = 'flex';
+}
+
+function closeAddModal() { document.getElementById('addModal').style.display = 'none'; }
+function closeReportModal() { document.getElementById('reportModal').style.display = 'none'; }
+
+function submitAddStudent(e) {
+  e.preventDefault();
+  var payload = {
+    Student_ID: document.getElementById('n_id').value.trim(),
+    Name: document.getElementById('n_name').value.trim(),
+    Math: document.getElementById('n_math').value,
+    Science: document.getElementById('n_science').value,
+    English: document.getElementById('n_english').value,
+    History: document.getElementById('n_history').value,
+    Computer_Science: document.getElementById('n_cs').value
+  };
+
+  fetch('/api/student', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (!d.success) {
+        document.getElementById('addError').textContent = d.error;
+        document.getElementById('addError').style.display = 'block';
+        return;
+      }
+      closeAddModal();
+      loadData();
+    })
+    .catch(function (err) {
+      document.getElementById('addError').textContent = err.message;
+      document.getElementById('addError').style.display = 'block';
+    });
+}
+
+document.getElementById('searchInput').addEventListener('input', renderAll);
+document.getElementById('gradeFilter').addEventListener('change', renderAll);
+
+document.addEventListener('DOMContentLoaded', loadData);
+</script>
+</body>
+</html>
